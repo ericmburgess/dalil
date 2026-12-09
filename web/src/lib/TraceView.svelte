@@ -84,7 +84,7 @@
     text-decoration: underline;
   }
   .unpin:hover {
-    color: var(--alarm);
+    color: var(--warn);
   }
   .body {
     padding: 0 var(--space-3) var(--space-3) calc(22px + 2 * var(--space-3));

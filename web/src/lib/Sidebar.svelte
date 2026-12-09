@@ -158,7 +158,7 @@
     color: var(--ink);
   }
   .stop.current {
-    box-shadow: inset 3px 0 0 var(--ember);
+    box-shadow: inset 3px 0 0 var(--accent);
   }
   .stop {
     padding-left: 22px;
@@ -172,7 +172,7 @@
     padding: var(--space-2) var(--space-2) var(--space-2) 26px;
   }
   .warn {
-    color: var(--alarm);
+    color: var(--warn);
   }
   .moved {
     margin-left: auto;

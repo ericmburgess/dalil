@@ -1,71 +1,47 @@
-/* Color and type tokens, at desk scale: body 15px, nothing below 11px.
-   Two themes, dusk (default) and daylight, chosen with ?theme=. */
-:root,
-[data-theme='dusk'] {
-  --bg: #1a1614;
-  --bg-2: #211b18;
-  --surface: #2a2320;
-  --surface-2: #342b27;
-  --line: #3d332e;
-  --ink: #f3ebe2;
-  --ink-dim: #b6a89a;
-  --ink-faint: #7e7269;
-  --ember: #e8a24c;
-  --on-ember: #1a1614;
-  --pine: #8fb08a;
-  --alarm: #d98a6a;
-  --rain: #6f93c4;
-  --hot: #de6a58;
-  --shadow-menu: 0 12px 36px rgba(0, 0, 0, 0.45);
-
-  --syn-keyword: #cf9a6b;
-  --syn-string: #9db597;
-  --syn-number: #d9a38f;
-  --syn-comment: #8f8378;
-  --syn-def: #f0dcc0;
-  --syn-type: #b9c4a0;
-  --syn-prop: #d6c7b6;
-  --syn-meta: #a99a8c;
-}
-[data-theme='daylight'] {
-  --bg: #f5eee3;
-  --bg-2: #ede4d6;
-  --surface: #fffaf2;
-  --surface-2: #f0e7da;
-  --line: #d9cbb8;
-  --ink: #2a211c;
-  --ink-dim: #5c4f45;
-  --ink-faint: #6f6155;
-  --ember: #975210;
-  --on-ember: #fffaf2;
-  --pine: #3f6b3d;
-  --alarm: #a54829;
-  --rain: #2f5f9e;
-  --hot: #b03a2a;
-  --shadow-menu: 0 12px 36px rgba(60, 40, 20, 0.16);
-
-  --syn-keyword: #8a4a12;
-  --syn-string: #3f6b3d;
-  --syn-number: #9a4a2e;
-  --syn-comment: #7a6c60;
-  --syn-def: #2a211c;
-  --syn-type: #4f6130;
-  --syn-prop: #4a3d34;
-  --syn-meta: #6f6155;
-}
+/* The default theme: dark, in the style of JetBrains' Darcula. Every color is a
+   token in the first block, named for its role; a second theme would be one more
+   block of the same names under a [data-theme] selector. */
 :root {
-  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --font-body: 'Hanken Grotesk Variable', system-ui, sans-serif;
-  --font-mono: 'Spline Sans Mono Variable', ui-monospace, monospace;
+  /* grounds */
+  --bg: #2b2b2b; /* the editor and the map */
+  --bg-2: #3c3f41; /* side panels and the top bar */
+  --surface: #45494a; /* raised on either: cards, map boxes */
+  --surface-2: #4e5254; /* hover and selected rows */
+  --line: #555759;
+  /* text */
+  --ink: #c9ccce;
+  --ink-dim: #a1a5a8;
+  --ink-faint: #868a8d;
+  --code: #a9b7c6;
+  /* states */
+  --accent: #589df6; /* the focus: what the agent or a tour is pointing at */
+  --on-accent: #1e1e1e;
+  --warn: #ff6b68;
+  --selection: #214283;
+  --match: #344134;
+  --line-hit: #323232;
+  --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.5);
+  /* syntax */
+  --syn-keyword: #cc7832;
+  --syn-string: #6a8759;
+  --syn-number: #6897bb;
+  --syn-comment: #808080;
+  --syn-def: #ffc66d;
+  --syn-prop: #9876aa;
+  --syn-tag: #e8bf6a;
+  --syn-annotation: #bbb529;
+  --syn-link: #5394ec;
+
+  --font-ui: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
-  --space-4: 18px;
-  --space-5: 22px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-pill: 999px;
-  --tint-ember: color-mix(in oklab, var(--ember) 14%, var(--bg));
+  --space-4: 16px;
+  --space-5: 20px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --tint-accent: color-mix(in oklab, var(--accent) 16%, var(--bg));
 }
 
 * {
@@ -80,7 +56,7 @@ body,
 body {
   background: var(--bg);
   color: var(--ink);
-  font: 500 15px/1.3 var(--font-body);
+  font: 400 13px/1.35 var(--font-ui);
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
@@ -95,7 +71,7 @@ button {
 }
 button:focus-visible,
 input:focus-visible {
-  outline: 1px solid var(--ember);
+  outline: 1px solid var(--accent);
   outline-offset: 1px;
 }
 ::-webkit-scrollbar {
@@ -103,7 +79,7 @@ input:focus-visible {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--line);
+  background: #5a5d5f;
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: content-box;
@@ -112,29 +88,36 @@ input:focus-visible {
   background: transparent;
 }
 
-/* type steps */
+/* type steps; nothing below 11px */
 .heading {
-  font: 600 18px/1.1 var(--font-display);
+  font: 600 15px/1.25 var(--font-ui);
 }
 .control {
-  font: 600 14px/1 var(--font-display);
-  letter-spacing: -0.01em;
+  font: 600 13px/1.2 var(--font-ui);
 }
 .body-sm {
-  font: 500 13px/1.45 var(--font-body);
+  font: 400 13px/1.4 var(--font-ui);
 }
 .caption {
-  font: 500 12px/1.2 var(--font-body);
+  font: 400 12px/1.3 var(--font-ui);
 }
 .label {
-  font: 600 11px/1 var(--font-mono);
-  letter-spacing: 0.1em;
+  font: 600 11px/1.2 var(--font-ui);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-faint);
 }
 .data {
-  font: 600 12px/1.2 var(--font-mono);
+  font: 400 12px/1.3 var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+/* JetBrains Mono joins -> and != into single glyphs by default; code is shown as typed */
+.mono,
+.data,
+.cm-editor .cm-scroller,
+.cs-hover,
+.note code {
+  font-variant-ligatures: none;
 }
 .mono {
   font-family: var(--font-mono);
@@ -150,11 +133,11 @@ input:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
-  font: 600 13px/1 var(--font-display);
+  font: 500 12px/1 var(--font-ui);
   color: var(--ink-dim);
   white-space: nowrap;
 }
@@ -164,7 +147,8 @@ input:focus-visible {
 }
 .pill.on {
   background: var(--surface-2);
-  color: var(--ink);
+  border-color: var(--ink-faint);
+  color: #ffffff;
 }
 .pill:disabled {
   opacity: 0.4;
@@ -175,8 +159,8 @@ input:focus-visible {
   align-items: center;
   gap: var(--space-2);
   width: 100%;
-  min-height: 26px;
-  padding: 3px var(--space-2);
+  min-height: 22px;
+  padding: 2px var(--space-2);
   border-radius: var(--radius-sm);
 }
 .row:hover {
@@ -191,7 +175,7 @@ input:focus-visible {
 
 /* notes written by the agent */
 .note {
-  font: 400 14px/1.55 var(--font-body);
+  font: 400 13px/1.55 var(--font-ui);
   color: var(--ink);
 }
 .note p {
@@ -205,17 +189,18 @@ input:focus-visible {
   padding-left: 18px;
 }
 .note code {
-  font: 500 12.5px var(--font-mono);
-  background: var(--surface-2);
+  font: 400 12px var(--font-mono);
+  color: var(--code);
+  background: var(--bg);
   padding: 1px 4px;
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
 /* CodeMirror */
 .cm-editor {
   height: 100%;
   background: var(--bg);
-  color: var(--ink);
+  color: var(--code);
   font-size: 13px;
 }
 .cm-editor.cm-focused {
@@ -223,11 +208,11 @@ input:focus-visible {
 }
 .cm-editor .cm-scroller {
   font-family: var(--font-mono);
-  line-height: 1.55;
+  line-height: 1.5;
 }
 .cm-editor .cm-gutters {
-  background: var(--bg);
-  color: var(--ink-faint);
+  background: #313335;
+  color: #606366;
   border-right: 1px solid var(--line);
 }
 .cm-editor .cm-lineNumbers .cm-gutterElement {
@@ -240,42 +225,38 @@ input:focus-visible {
 }
 .cm-editor .cm-activeLineGutter {
   background: transparent;
-  color: var(--ink);
+  color: var(--code);
 }
 .cm-editor .cm-cursor {
-  border-left-color: var(--ink);
+  border-left-color: #bbbbbb;
 }
 .cm-editor .cm-selectionBackground,
 .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
-  background: color-mix(in oklab, var(--ink) 18%, var(--bg));
+  background: var(--selection);
 }
 .cm-editor .cm-selectionMatch {
-  background: color-mix(in oklab, var(--ink) 12%, var(--bg));
+  background: var(--match);
 }
 .cm-editor .cm-line.cs-focus {
-  background: var(--tint-ember);
-  box-shadow: inset 3px 0 0 var(--ember);
+  background: var(--tint-accent);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 .cm-editor .cm-line.cs-hit {
-  background: color-mix(in oklab, var(--ink) 9%, var(--bg));
-}
-.cm-editor .cs-link {
-  text-decoration: underline;
-  cursor: pointer;
+  background: var(--line-hit);
 }
 .cm-editor .cm-tooltip {
   background: var(--bg-2);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-menu);
-  color: var(--ink);
+  color: var(--code);
 }
 .cs-hover {
   max-width: 560px;
   max-height: 260px;
   overflow: auto;
   padding: 8px 10px;
-  font: 500 12px/1.5 var(--font-mono);
+  font: 400 12px/1.5 var(--font-mono);
   white-space: pre-wrap;
 }
 .cs-poi-mark {
@@ -283,7 +264,7 @@ input:focus-visible {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 2px solid var(--ink-dim);
+  background: var(--syn-def);
   margin-left: 4px;
 }
 .cm-editor .cm-panels {
@@ -293,12 +274,12 @@ input:focus-visible {
 }
 .cm-editor .cm-panel input,
 .cm-editor .cm-panel button {
-  font: 500 12px var(--font-body);
+  font: 400 12px var(--font-ui);
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 4px;
 }
 .cm-editor .cm-searchMatch {
-  background: color-mix(in oklab, var(--ink) 22%, var(--bg));
+  background: #32593d;
 }

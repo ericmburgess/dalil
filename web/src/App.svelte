@@ -170,7 +170,7 @@
     display: grid;
     /* in a narrow window the side columns give way before the centre does */
     grid-template-columns: min(var(--left), 26%) 5px minmax(0, 1fr) 5px min(var(--right), 38%);
-    grid-template-rows: 46px minmax(0, 1fr);
+    grid-template-rows: 38px minmax(0, 1fr);
     height: 100%;
   }
   .app.dragging {
@@ -207,7 +207,7 @@
     background: var(--bg-2);
   }
   .name {
-    font: 700 18px/1 var(--font-display);
+    font: 600 14px/1 var(--font-ui);
   }
   nav {
     display: flex;
@@ -218,7 +218,7 @@
     flex: 1;
   }
   .warn {
-    color: var(--alarm);
+    color: var(--warn);
   }
   .follow {
     display: flex;
@@ -229,7 +229,7 @@
     white-space: nowrap;
   }
   .follow input {
-    accent-color: var(--ember);
+    accent-color: var(--accent);
     margin: 0;
   }
   main {

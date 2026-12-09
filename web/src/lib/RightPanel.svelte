@@ -241,7 +241,7 @@
   .focus {
     flex: none;
     background: var(--surface);
-    box-shadow: inset 3px 0 0 var(--ember);
+    box-shadow: inset 3px 0 0 var(--accent);
     max-height: 55%;
     overflow: auto;
   }
@@ -297,7 +297,7 @@
     text-align: right;
   }
   .err {
-    color: var(--alarm);
+    color: var(--warn);
     padding: var(--space-3);
     margin: 0;
   }

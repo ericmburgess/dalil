@@ -107,7 +107,7 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
     color: var(--ink);
-    font: 400 13px var(--font-body);
+    font: 400 13px var(--font-ui);
   }
   input::placeholder {
     color: var(--ink-faint);

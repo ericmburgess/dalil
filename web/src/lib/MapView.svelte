@@ -15,7 +15,7 @@
 
   const NOT_CODE = new Set(['lock', 'json', 'none', 'svg', 'txt', 'csv', 'list', 'gitignore']);
   const W = 208;
-  const nodeH = (summary?: string) => (summary ? 76 : 48);
+  const nodeH = (summary?: string) => (summary ? 84 : 46);
 
   type Pair = { hub?: boolean; key: string; from: string; to: string; source: Source; count: number; label?: string; d: string; mid: { x: number; y: number } };
 
@@ -373,8 +373,8 @@
     border-color: var(--ink);
   }
   .node.focus {
-    border-color: var(--ember);
-    box-shadow: inset 3px 0 0 var(--ember);
+    border-color: var(--accent);
+    box-shadow: inset 3px 0 0 var(--accent);
   }
   .node.dimmed {
     opacity: 0.4;

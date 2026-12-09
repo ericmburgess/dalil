@@ -45,19 +45,18 @@ export function languageFor(path: string, firstLine = ''): Extension {
 }
 
 const style = HighlightStyle.define([
-  { tag: [t.keyword, t.controlKeyword, t.operatorKeyword, t.modifier, t.definitionKeyword, t.moduleKeyword], color: 'var(--syn-keyword)' },
+  { tag: [t.keyword, t.controlKeyword, t.operatorKeyword, t.modifier, t.definitionKeyword, t.moduleKeyword, t.self], color: 'var(--syn-keyword)' },
   { tag: [t.string, t.special(t.string), t.regexp], color: 'var(--syn-string)' },
   { tag: [t.number, t.bool, t.null, t.atom], color: 'var(--syn-number)' },
-  { tag: [t.comment, t.lineComment, t.blockComment, t.docComment], color: 'var(--syn-comment)', fontStyle: 'italic' },
-  { tag: [t.definition(t.variableName), t.function(t.definition(t.variableName)), t.definition(t.propertyName)], color: 'var(--syn-def)', fontWeight: '600' },
-  { tag: [t.className, t.typeName, t.namespace, t.tagName], color: 'var(--syn-type)' },
+  { tag: [t.comment, t.lineComment, t.blockComment, t.docComment], color: 'var(--syn-comment)' },
+  { tag: [t.function(t.definition(t.variableName)), t.definition(t.className), t.definition(t.typeName)], color: 'var(--syn-def)' },
   { tag: [t.propertyName, t.attributeName], color: 'var(--syn-prop)' },
-  { tag: [t.meta, t.annotation, t.processingInstruction, t.punctuation, t.bracket, t.operator], color: 'var(--syn-meta)' },
-  { tag: t.heading, color: 'var(--syn-def)', fontWeight: '700' },
+  { tag: t.tagName, color: 'var(--syn-tag)' },
+  { tag: [t.meta, t.annotation, t.processingInstruction], color: 'var(--syn-annotation)' },
+  { tag: t.heading, color: 'var(--syn-def)', fontWeight: '600' },
   { tag: t.strong, fontWeight: '700' },
   { tag: t.emphasis, fontStyle: 'italic' },
-  { tag: [t.link, t.url], color: 'var(--syn-string)' },
-  { tag: t.monospace, color: 'var(--syn-prop)' },
+  { tag: [t.link, t.url], color: 'var(--syn-link)' },
 ]);
 
 /** Read-only, but with a cursor and selection so keyboard navigation works. */
