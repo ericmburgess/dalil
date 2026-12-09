@@ -23,6 +23,8 @@ export class Repo {
   dirty = false;
   files: string[] = [];
   private fileSet = new Set<string>();
+  /** Files to leave out of the listing (the tour store's own files, when it is inside the repo). */
+  hide: (absPath: string) => boolean = () => false;
   private cache = new Map<string, { mtime: number; text: string }>();
 
   constructor(root: string) {
@@ -51,7 +53,7 @@ export class Repo {
     this.files = out
       .split('\0')
       .filter(Boolean)
-      .filter((f) => existsSync(path.join(this.root, f)))
+      .filter((f) => existsSync(path.join(this.root, f)) && !this.hide(path.join(this.root, f)))
       .sort();
     this.fileSet = new Set(this.files);
   }

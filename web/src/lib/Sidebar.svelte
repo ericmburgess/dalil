@@ -87,8 +87,10 @@
         </button>
         {#if openTour === t.id}
           {#if t.summary}<p class="caption dim pad">{t.summary}</p>{/if}
-          {#if t.commit !== scope.info?.head}
-            <p class="caption pad warn">Written at {t.commit}; the repo is now at {scope.info?.head}. Line numbers may have moved.</p>
+          {#if t.drifted.length}
+            <p class="caption pad warn">
+              {t.drifted.length} of {t.stops.length} stops no longer match the lines they were written for (written at {t.commit}).
+            </p>
           {/if}
           {#each t.stops as s, i (i)}
             <button
@@ -98,6 +100,7 @@
             >
               <span class="data faint n">{i + 1}</span>
               <span class="ellipsis">{s.title}</span>
+              {#if t.drifted.includes(i)}<span class="caption warn moved">moved</span>{/if}
             </button>
           {/each}
         {/if}
@@ -170,6 +173,10 @@
   }
   .warn {
     color: var(--alarm);
+  }
+  .moved {
+    margin-left: auto;
+    flex: none;
   }
   .poi {
     flex-direction: column;

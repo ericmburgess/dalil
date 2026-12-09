@@ -18,9 +18,30 @@ Needs Node 22 or later, git and ripgrep (`rg`).
     npm run build                         # builds the browser UI into web/dist
     npm start -- --repo /path/to/repo     # UI on http://localhost:4517/, MCP on /mcp
 
-Options: `--port 4517`, `--data <dir>` (default `./data`). The target repo must be
-a git repo; it is never written to. Notes, tours and map annotations are kept in
-`data/<repo>-<hash>/state.json`.
+Options: `--port 4517`, `--tours <dir>`, `--data <dir>` (default `./data`). The
+target repo must be a git repo.
+
+## Where tours are kept
+
+Tours, map notes, asserted edges and points of interest are a folder of JSON files:
+`map.json`, `points.json` and one `<name>.tour.json` per tour. The folder is chosen
+in this order:
+
+1. `--tours <dir>`, if given.
+2. `tours/` inside the toured repo, if it already holds a `map.json`. The tours then
+   travel with the code they describe; commit them like any other file.
+3. Otherwise `<data>/<repo>-<hash>/`, outside the toured repo. Use this for a repo
+   that should not gain files.
+
+To start keeping a repo's tours in the repo, run once with
+`--tours /path/to/repo/tours`; after that the folder is found by itself.
+
+The tool writes only to that folder and nowhere else in the toured repo. Its own
+files there are left out of the file tree and the map.
+
+Each code stop records the text of its first line. When that line no longer reads
+the same, the stop is marked "moved" in the Tours tab and listed in `drifted` by
+the `tour_get` command.
 
 The server listens on localhost only and has no authentication.
 
@@ -48,7 +69,7 @@ is picked up) or run `claude mcp add --transport http dalil http://localhost:451
     server/intel.ts     language servers (pyright, tsc --lsp) plus shell/Markdown fallbacks
     server/edges.ts     component map and file-to-file references
     server/session.ts   shared focus, trace, tour position, what each viewer sees
-    server/store.ts     persisted annotations, tours, points
+    server/store.ts     tours, map notes and points as a folder of JSON files
     web/src/            Svelte 5 UI, CodeMirror 6, dagre layout
     scripts/check-name.sh   fails if the name is written outside the allowed files
 
@@ -77,8 +98,8 @@ the browser reset, because the storage key changes.
 
 ## Known gaps
 
-- Reads the working tree and records HEAD; it does not pin a snapshot. A tour
-  written at another commit shows a warning, nothing more.
+- Reads the working tree; it does not pin a snapshot. A stop that has moved is
+  flagged but not re-anchored: it has to be removed and added again at its new lines.
 - Svelte files get highlighting only. Python imports of third-party packages do
   not resolve (no virtualenv is chosen); navigation inside the repo works.
 - No history view ("what changed since a date").

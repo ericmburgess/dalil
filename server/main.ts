@@ -1,6 +1,6 @@
 // The server: one process serving the browser UI, the command API, the
 // WebSocket session channel and the MCP endpoint for agents.
-//   tsx server/main.ts --repo <path> [--port 4517] [--data ./data]
+//   tsx server/main.ts --repo <path> [--port 4517] [--tours <dir>] [--data ./data]
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -15,7 +15,7 @@ import { Graph } from './edges.ts';
 import { Intel } from './intel.ts';
 import { Repo } from './repo.ts';
 import { Session, type Viewer } from './session.ts';
-import { newId, Store } from './store.ts';
+import { locateStore, newId, Store } from './store.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -27,12 +27,16 @@ const expand = (p: string) => (p.startsWith('~') ? path.join(os.homedir(), p.sli
 
 const repoArg = arg('repo');
 if (!repoArg) {
-  console.error('usage: tsx server/main.ts --repo <path> [--port 4517] [--data <dir>]');
+  console.error('usage: tsx server/main.ts --repo <path> [--port 4517] [--tours <dir>] [--data <dir>]');
   process.exit(2);
 }
 const port = Number(arg('port', '4517'));
 const repo = new Repo(expand(repoArg));
-const store = new Store(expand(arg('data', path.join(HERE, '..', 'data'))!), repo.root);
+const toursArg = arg('tours');
+const where = locateStore(repo.root, toursArg && expand(toursArg), expand(arg('data', path.join(HERE, '..', 'data'))!));
+const store = new Store(where.dir);
+repo.hide = (abs) => store.owns(abs);
+repo.refresh();
 const intel = new Intel(repo);
 const graph = new Graph(repo, store);
 const session = new Session();
@@ -169,7 +173,7 @@ server.listen(port, '127.0.0.1', () => {
   console.log(`${APP_NAME}: ${repo.name} @ ${repo.head}${repo.dirty ? ' (uncommitted changes)' : ''}`);
   console.log(`  UI   http://localhost:${port}/`);
   console.log(`  MCP  http://localhost:${port}/mcp`);
-  console.log(`  data ${store.file}`);
+  console.log(`  tours ${store.dir} (${where.how})`);
   intel.warm();
   graph.build();
 });

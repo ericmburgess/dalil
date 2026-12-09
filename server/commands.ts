@@ -55,6 +55,17 @@ function rg(root: string, args: string[]): Promise<string> {
   });
 }
 
+/** Indexes of the stops whose first line no longer reads as it did when the stop was made. */
+function driftedStops(ctx: Ctx, stops: Stop[]): number[] {
+  const out: number[] = [];
+  stops.forEach((s, i) => {
+    if (!s.path || s.anchor === undefined) return;
+    const lines = ctx.repo.lines(s.path);
+    if (!lines || lines[(s.start ?? 1) - 1] !== s.anchor) out.push(i);
+  });
+  return out;
+}
+
 function gotoStop(ctx: Ctx, tourId: string, index: number) {
   const tour = ctx.store.tour(tourId);
   const stop = tour.stops[index];
@@ -76,9 +87,10 @@ export const commands: Command[] = [
   // ---- reading the repo --------------------------------------------------
   {
     name: 'repo_info',
-    description: 'The repo being toured: name, root, commit, file count, language servers.',
+    description: 'The repo being toured: name, root, commit, file count, language servers, and where its tours are kept.',
     shape: {},
-    run: (_a, { repo, intel }) => ({
+    run: (_a, { repo, intel, store }) => ({
+      tours: store.dir,
       name: repo.name,
       root: repo.root,
       head: repo.head,
@@ -421,16 +433,19 @@ export const commands: Command[] = [
   },
   {
     name: 'tour_get',
-    description: 'One tour with every stop.',
+    description: 'One tour with every stop. `drifted` lists the stops (0-based) whose first line no longer matches the text recorded when the stop was made.',
     shape: { tour: z.string().describe('Tour id or title') },
-    run: ({ tour }, { store }) => store.tour(tour),
+    run: ({ tour }, ctx) => {
+      const t = ctx.store.tour(tour);
+      return { ...t, drifted: driftedStops(ctx, t.stops) };
+    },
   },
   {
     name: 'tour_create',
     description: 'Start a new tour. Add stops with tour_add_stop.',
     shape: { title: z.string(), summary: z.string().optional() },
     run: ({ title, summary }, { store, repo }) => {
-      const t = { id: newId(), title, summary: summary ?? '', commit: repo.head, stops: [] as Stop[] };
+      const t = { id: store.newTourId(title), title, summary: summary ?? '', commit: repo.head, stops: [] as Stop[] };
       store.state.tours.push(t);
       store.save();
       return t;

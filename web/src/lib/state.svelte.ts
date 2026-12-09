@@ -46,7 +46,7 @@ export type Focus =
   | { kind: 'trace'; title?: string; note?: string };
 export type TraceItem = { id: string; path: string; start: number; end: number; label?: string; note?: string };
 export type Stop = { title: string; note: string; path?: string; start?: number; end?: number; component?: string; anchor?: string };
-export type Tour = { id: string; title: string; summary: string; commit: string; stops: Stop[] };
+export type Tour = { id: string; title: string; summary: string; commit: string; stops: Stop[]; drifted: number[] };
 export type Poi = { id: string; path: string; line: number; kind: string; note: string };
 export type Ref = { from: string; to: string; line: number; text: string; source: string };
 export type Results = { title: string; items: { path: string; line: number; text?: string; container?: string }[]; note?: string };
