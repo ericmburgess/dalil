@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "dalil": { "type": "http", "url": "http://localhost:4517/mcp" }
+  }
+}
