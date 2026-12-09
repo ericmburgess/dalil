@@ -72,13 +72,20 @@ is picked up) or run `claude mcp add --transport http dalil http://localhost:451
     server/store.ts     tours, map notes and points as a folder of JSON files
     web/src/            Svelte 5 UI, CodeMirror 6, dagre layout
     scripts/check-name.sh   fails if the name is written outside the allowed files
+    scripts/test-hooks.sh   tests for the two hooks
+    hooks/                  Claude Code hook: a commit must name an issue
+    .githooks/pre-push      refuses a push that contains a private word
 
 Call a command by hand: `curl -s -X POST localhost:4517/api/cmd/get_view -d '{}'`.
 List them: `curl -s localhost:4517/api/commands`.
 
 ## Checks
 
-    npm run check       # type-checks the server, then runs scripts/check-name.sh
+    npm run check       # type-checks the server, runs the name check and the hook tests
+
+`CLAUDE.md` describes how work is done here (an issue per task, verify locally,
+commit to `main`); `GLOSSARY.md` defines the terms. `npm install` points git at
+`.githooks/`, whose pre-push hook keeps private words out of this public repo.
 
 ## Renaming
 
@@ -107,3 +114,7 @@ the browser reset, because the storage key changes.
   second viewer should work, but it is untested.
 - Startup reads every text file once to find path mentions; untested on a large repo.
 - No automated tests beyond the type check and the name check.
+
+## Licence
+
+MIT. See `LICENSE`.

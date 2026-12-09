@@ -1,0 +1,28 @@
+name: CI
+
+# A safety net behind a push to main, not a gate in front of it (CLAUDE.md).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: check + build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install shellcheck and jq
+        run: sudo apt-get update && sudo apt-get install -y shellcheck jq
+      - name: Install (locked)
+        run: npm ci
+      - name: Lint shell scripts
+        run: shellcheck -S warning scripts/*.sh hooks/*.sh .githooks/pre-push
+      - name: Check (types, name, hooks)
+        run: npm run check
+      - name: Build the UI
+        run: npm run build

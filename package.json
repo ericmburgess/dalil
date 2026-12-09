@@ -4,7 +4,8 @@
   "scripts": {
     "start": "tsx server/main.ts",
     "build": "vite build web",
-    "check": "tsc -p . && scripts/check-name.sh"
+    "check": "tsc -p . && scripts/check-name.sh && scripts/test-hooks.sh",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "description": "A read-only IDE for touring a codebase with an AI agent",
   "private": true,
@@ -42,5 +43,6 @@
     "svelte": "^5.60.2",
     "vite": "^8.4.2"
   },
-  "type": "module"
+  "type": "module",
+  "license": "MIT"
 }

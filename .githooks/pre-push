@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Git pre-push hook: refuse a push whose new commits contain a private word.
+#
+# This repo is public, and the people working in it also work in private repos.
+# The hook reads a list of words that must never be published (one per line, `#`
+# comments allowed) and checks the message and the added lines of every commit
+# about to be pushed, ignoring case.
+#
+# The list lives OUTSIDE the repo, since putting it here would publish it:
+#     $PRIVATE_WORDS_FILE, else `git config hooks.privatewords`,
+#     else ${XDG_CONFIG_HOME:-~/.config}/git/private-words
+# With no list the hook says so and lets the push through.
+#
+# Wired up by `git config core.hooksPath .githooks`, which `npm install` runs.
+# To push anyway after reading the finding: git push --no-verify
+set -u
+
+words="${PRIVATE_WORDS_FILE:-$(git config --get hooks.privatewords 2>/dev/null || true)}"
+[ -n "$words" ] || words="${XDG_CONFIG_HOME:-$HOME/.config}/git/private-words"
+if [ ! -f "$words" ]; then
+  echo "pre-push: no private word list at $words; nothing checked" >&2
+  exit 0
+fi
+patterns="$(mktemp)"
+trap 'rm -f "$patterns"' EXIT
+grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$words" > "$patterns" || true
+if [ ! -s "$patterns" ]; then
+  echo "pre-push: the private word list at $words is empty; nothing checked" >&2
+  exit 0
+fi
+
+remote="${1:-origin}"
+zero="0000000000000000000000000000000000000000"
+bad=0
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue # deleting a branch publishes nothing
+  if [ "$remote_sha" = "$zero" ]; then
+    commits="$(git rev-list "$local_sha" --not --remotes="$remote")"
+  else
+    commits="$(git rev-list "$remote_sha..$local_sha")"
+  fi
+  for c in $commits; do
+    # the commit message, then only the lines the commit adds
+    found="$( { git show -s --format=%B "$c"; git show --format= --unified=0 "$c" | grep '^+' | grep -v '^+++ '; } \
+      | grep -n -i -F -f "$patterns" || true)"
+    if [ -n "$found" ]; then
+      echo "pre-push: commit $(git rev-parse --short "$c") contains a private word:" >&2
+      printf '%s\n' "$found" | cut -c1-160 | sed 's/^/    /' >&2
+      bad=1
+    fi
+  done
+done
+
+if [ "$bad" -ne 0 ]; then
+  echo "pre-push: push refused. Rewrite the commit(s), or \`git push --no-verify\` if this is a false alarm." >&2
+  exit 1
+fi
+exit 0
