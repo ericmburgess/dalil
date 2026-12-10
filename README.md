@@ -103,17 +103,44 @@ list above stays complete. Outside this repo, a rename also means updating any
 other project's MCP configuration that points here by name. Saved column widths in
 the browser reset, because the storage key changes.
 
+## Direction
+
+What is planned, in order. The issue is the record of where each one stands.
+
+1. **A tour of this repo, and `npm test` that runs on it** ([#3]). The first tests of
+   what the tool does: the tour's stops resolve and a recorded set of navigation
+   answers still holds. Runs on every push.
+2. **Open a repo at a pinned commit** ([#5]), fetched from its URL.
+3. **Bundled tours of open-source projects** ([#6]), each pinned to a commit, used
+   as demos and as a slower test tier. They define language support: a language is
+   supported when a bundled tour of a real project in that language passes its tests.
+   TypeScript first, since it is this tool's own language, then one at a time.
+
+Also open: moving a drifted stop to where its code went ([#4]), and re-reading the
+toured repo's git state while the server runs ([#7]).
+
+[#3]: https://github.com/ericmburgess/dalil/issues/3
+[#4]: https://github.com/ericmburgess/dalil/issues/4
+[#5]: https://github.com/ericmburgess/dalil/issues/5
+[#6]: https://github.com/ericmburgess/dalil/issues/6
+[#7]: https://github.com/ericmburgess/dalil/issues/7
+
 ## Known gaps
 
-- Reads the working tree; it does not pin a snapshot. A stop that has moved is
-  flagged but not re-anchored: it has to be removed and added again at its new lines.
-- Svelte files get highlighting only. Python imports of third-party packages do
-  not resolve (no virtualenv is chosen); navigation inside the repo works.
+- Reads the working tree; it does not pin a snapshot ([#5]). A stop that has moved
+  is flagged but not re-anchored: it has to be removed and added again at its new
+  lines ([#4]).
+- The header's commit and working-tree state, the file list and the map are read
+  once at startup; restart the server after the toured repo changes ([#7]).
+- Navigation works for Python and TypeScript/JavaScript. Svelte files get
+  highlighting only. Python imports of third-party packages do not resolve (no
+  virtualenv is chosen); navigation inside the repo works.
 - No history view ("what changed since a date").
 - One viewer has been tried. Viewer state is per connection on the server, so a
   second viewer should work, but it is untested.
 - Startup reads every text file once to find path mentions; untested on a large repo.
-- No automated tests beyond the type check and the name check.
+- No automated tests of the tool's behaviour yet ([#3]). The browser UI is not
+  type-checked.
 
 ## Licence
 
